@@ -93,15 +93,7 @@
                             <Button Command="{Binding UpdateItemClick}">Update</Button>
                             <Button Command="{Binding DeleteItemClick}">Delete</Button>
                         </StackPanel>
-                        <TextBox PlaceholderText="Link" Text="{Binding SelectedItem.Link}" />
-                        <TextBox PlaceholderText="Title" Text="{Binding SelectedItem.Title}" />
-                        <TextBox PlaceholderText="PriceInRSD" Text="{Binding SelectedItem.PriceInRSD}" />
-                        <TextBox PlaceholderText="Currency" Text="{Binding SelectedItem.Currency}" />
-                        <TextBox PlaceholderText="Price" Text="{Binding SelectedItem.Price}" />
-                        <TextBox PlaceholderText="Comment" Text="{Binding SelectedItem.Comment}" AcceptsReturn="True" />
-                        <TextBox PlaceholderText="ExternalID" Text="{Binding SelectedItem.ExternalID}" />
-                        <TextBox PlaceholderText="Date (yyyy-MM-dd HH:mm:ss)" Text="{Binding SelectedItem.Date, Converter={StaticResource DateTimeToStringConverter}, ConverterParameter=yyyy-MM-dd HH:mm:ss}" />
-                        <CheckBox IsChecked="{Binding SelectedItem.Bookmarked}">Bookmarked</CheckBox>
+                        <view:DynamicItemEditor DataContext="{Binding SelectedItem}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

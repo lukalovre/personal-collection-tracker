@@ -109,18 +109,7 @@
                             <Button Command="{Binding UpdateItemClick}">Update</Button>
                             <Button Command="{Binding DeleteItemClick}">Delete</Button>
                         </StackPanel>
-                        <TextBox PlaceholderText="Title" Text="{Binding SelectedItem.Title}" />
-                        <TextBox PlaceholderText="Year" Text="{Binding SelectedItem.Year}" />
-                        <TextBox PlaceholderText="Condition" Text="{Binding SelectedItem.Condition}" />
-                        <TextBox PlaceholderText="Type" Text="{Binding SelectedItem.Type}" />
-                        <TextBox PlaceholderText="Generation" Text="{Binding SelectedItem.Generation}" />
-                        <TextBox PlaceholderText="Controllers" Text="{Binding SelectedItem.Controllers}" />
-                        <TextBox PlaceholderText="Games" Text="{Binding SelectedItem.Games}" />
-                        <TextBox PlaceholderText="Date (yyyy-MM-dd HH:mm:ss)" Text="{Binding SelectedItem.Date, Converter={StaticResource DateTimeToStringConverter}, ConverterParameter=yyyy-MM-dd HH:mm:ss}" />
-                        <TextBox PlaceholderText="Price" Text="{Binding SelectedItem.Price}" />
-                        <TextBox PlaceholderText="PriceInRSD" Text="{Binding SelectedItem.PriceInRSD}" />
-                        <TextBox PlaceholderText="ExternalID" Text="{Binding SelectedItem.ExternalID}" />
-                        <TextBox PlaceholderText="Comment" Text="{Binding SelectedItem.Comment}" AcceptsReturn="True" />
+                        <view:DynamicItemEditor DataContext="{Binding SelectedItem}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

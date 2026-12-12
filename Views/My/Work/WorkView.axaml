@@ -102,19 +102,7 @@
                             <Button Command="{Binding UpdateItemClick}">Update</Button>
                             <Button Command="{Binding DeleteItemClick}">Delete</Button>
                         </StackPanel>
-                        <TextBox PlaceholderText="Title" Text="{Binding SelectedItem.Title}" />
-                        <TextBox PlaceholderText="Collaborators" Text="{Binding SelectedItem.Collaborators}" />
-                        <TextBox PlaceholderText="Date (yyyy-MM-dd HH:mm:ss)" Text="{Binding SelectedItem.Date, Converter={StaticResource DateTimeToStringConverter}, ConverterParameter=yyyy-MM-dd HH:mm:ss}" />
-                        <CheckBox IsChecked="{Binding SelectedItem.Public}">Public</CheckBox>
-                        <TextBox PlaceholderText="Type" Text="{Binding SelectedItem.Type}" />
-                        <TextBox PlaceholderText="Location" Text="{Binding SelectedItem.Location}" />
-                        <TextBox PlaceholderText="Public location" Text="{Binding SelectedItem.PublicLocation}" />
-                        <CheckBox IsChecked="{Binding SelectedItem.Finished}">Finished</CheckBox>
-                        <TextBox PlaceholderText="Main (true/false)" Text="{Binding SelectedItem.Main}" />
-                        <TextBox PlaceholderText="External ID" Text="{Binding SelectedItem.ExternalID}" />
-                        <TextBox PlaceholderText="Comment" Text="{Binding SelectedItem.Comment}" AcceptsReturn="True" />
-                        <TextBox PlaceholderText="Price" Text="{Binding SelectedItem.Price}" />
-                        <TextBox PlaceholderText="Price in RSD" Text="{Binding SelectedItem.PriceInRSD}" />
+                        <view:DynamicItemEditor DataContext="{Binding SelectedItem}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

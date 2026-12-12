@@ -106,13 +106,7 @@
                             <Button Command="{Binding UpdateItemClick}">Update</Button>
                             <Button Command="{Binding DeleteItemClick}">Delete</Button>
                         </StackPanel>
-                        <TextBox PlaceholderText="Author" Text="{Binding SelectedItem.Author}" />
-                        <TextBox PlaceholderText="Title" Text="{Binding SelectedItem.Title}" />
-                        <TextBox PlaceholderText="Year" Text="{Binding SelectedItem.Year}" />
-                        <TextBox PlaceholderText="Runtime" Text="{Binding SelectedItem.Runtime}" />
-                        <TextBox PlaceholderText="ExternalID" Text="{Binding SelectedItem.ExternalID}" />
-                        <TextBox PlaceholderText="Comment" Text="{Binding SelectedItem.Comment}" AcceptsReturn="True" />
-                        <TextBox PlaceholderText="Date (yyyy-MM-dd HH:mm:ss)" Text="{Binding SelectedItem.Date, Converter={StaticResource DateTimeToStringConverter}, ConverterParameter=yyyy-MM-dd HH:mm:ss}" />
+                        <view:DynamicItemEditor DataContext="{Binding SelectedItem}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
