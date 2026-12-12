@@ -5,6 +5,5 @@ public enum eGameClientTypes
     EpicGames = 2,
     PSN = 3,
     Origin = 4,
-    UPlay = 5,
-    BattleNet = 6
+    UPlay = 5
 }
