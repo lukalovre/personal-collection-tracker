@@ -34,6 +34,7 @@ where TEventItem : IExternalItem
     private readonly IExternal<TItem> _external;
     private TGridItem _selectedGridItem = default!;
     protected List<TItem> _itemList = [];
+    private bool _itemListLoaded;
     private List<TGridItem> _allGridItems = [];
     private List<TGridItem> _bookmarkedGridItems = [];
 
@@ -306,6 +307,7 @@ where TEventItem : IExternalItem
         (NewItem as ICollection).Date = (NewItem as ICollection).Date ?? DateTime.Now;
         NewItem.Bookmarked = true;
 
+        InvalidateItemListCache();
         _datasource.Add(NewItem);
 
         ReloadData();
@@ -315,6 +317,7 @@ where TEventItem : IExternalItem
     private void IgnoreItemClickAction()
     {
         SelectedItem.Bookmarked = null;
+        InvalidateItemListCache();
         _datasource.Update(SelectedItem);
         ReloadData();
         ClearNewItemControls();
@@ -327,6 +330,7 @@ where TEventItem : IExternalItem
             return;
         }
 
+        InvalidateItemListCache();
         _datasource.Delete(SelectedItem);
         SelectedGridItem = default!;
         SelectedItem = default!;
@@ -340,6 +344,7 @@ where TEventItem : IExternalItem
             return;
         }
 
+        InvalidateItemListCache();
         _datasource.Update(SelectedItem);
         ReloadData();
         ClearNewItemControls();
@@ -371,9 +376,9 @@ where TEventItem : IExternalItem
 
     private async Task<List<TGridItem>> LoadData()
     {
-        _itemList = _datasource.GetList<TItem>();
+        var items = GetItemList();
 
-        return _itemList
+        return items
             .OrderByDescending(o => (o as ICollection)?.Date)
             .Select((o, i) => Convert(i, o))
             .ToList();
@@ -381,12 +386,27 @@ where TEventItem : IExternalItem
 
     private List<TGridItem> LoadDataBookmarked()
     {
-        _itemList = _datasource.GetList<TItem>();
-        return _itemList
+        return GetItemList()
             .Where(o => o.Bookmarked ?? false)
             .OrderByDescending(o => (o as ICollection)?.Date)
             .Select((o, i) => Convert(i, o))
             .ToList();
+    }
+
+    private List<TItem> GetItemList()
+    {
+        if (!_itemListLoaded)
+        {
+            _itemList = _datasource.GetList<TItem>();
+            _itemListLoaded = true;
+        }
+
+        return _itemList;
+    }
+
+    private void InvalidateItemListCache()
+    {
+        _itemListLoaded = false;
     }
 
     private void ApplyGridSearch()
