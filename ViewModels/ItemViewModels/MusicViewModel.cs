@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
-using System.Reactive.Linq;
+using Avalonia.Collections;
 using CollectionTracker.Repositories;
 using Repositories;
 
@@ -10,41 +9,48 @@ namespace CollectionTracker.ViewModels;
 
 public partial class MusicViewModel : ItemViewModel<Music, MusicGridItem, MusicItem>
 {
-    public ObservableCollection<MusicGridItem> DigitalGridItems { get; } = [];
-    public ObservableCollection<MusicGridItem> CDGridItems { get; } = [];
-    public ObservableCollection<MusicGridItem> CassetteGridItems { get; } = [];
-    public ObservableCollection<MusicGridItem> VinylGridItems { get; } = [];
+    public DataGridCollectionView GridItemsView { get; }
+    public DataGridCollectionView GridItemsBookmarkedView { get; }
+    public DataGridCollectionView DigitalGridItems { get; }
+    public DataGridCollectionView CDGridItems { get; }
+    public DataGridCollectionView CassetteGridItems { get; }
+    public DataGridCollectionView VinylGridItems { get; }
+
+    private string _searchFilter = string.Empty;
 
     public MusicViewModel(IDatasource datasource, IExternal<Music> external)
         : base(datasource, external)
     {
-        GridItems.CollectionChanged += (_, _) => RefreshPlatformGridItems();
-        RefreshPlatformGridItems();
-    }
-
-    private void RefreshPlatformGridItems()
-    {
-        RefreshPlatformGridItems(DigitalGridItems, eMusicPlatformType.Digital);
-        RefreshPlatformGridItems(CDGridItems, eMusicPlatformType.CD);
-        RefreshPlatformGridItems(CassetteGridItems, eMusicPlatformType.Cassette);
-        RefreshPlatformGridItems(VinylGridItems, eMusicPlatformType.Vinyl);
-    }
-
-    private void RefreshPlatformGridItems(
-        ObservableCollection<MusicGridItem> platformGridItems,
-        eMusicPlatformType platform)
-    {
-        var platformItemIds = _itemList
-            .Where(item => FormatMatchesPlatform(item.Format, platform))
-            .Select(item => item.ID)
-            .ToHashSet();
-
-        platformGridItems.Clear();
-        foreach (var gridItem in GridItems.Where(item => platformItemIds.Contains(item.ID)))
+        _searchFilter = SearchText.Trim();
+        GridItemsView = new DataGridCollectionView(GridItems)
         {
-            platformGridItems.Add(gridItem);
-        }
+            Filter = MatchesSearch
+        };
+        GridItemsBookmarkedView = new DataGridCollectionView(GridItemsBookmarked)
+        {
+            Filter = MatchesSearch
+        };
+        DigitalGridItems = new DataGridCollectionView(GridItemsView)
+        {
+            Filter = item => item is MusicGridItem music && FormatMatchesPlatform(music.Format, eMusicPlatformType.Digital)
+        };
+        CDGridItems = new DataGridCollectionView(GridItemsView)
+        {
+            Filter = item => item is MusicGridItem music && FormatMatchesPlatform(music.Format, eMusicPlatformType.CD)
+        };
+        CassetteGridItems = new DataGridCollectionView(GridItemsView)
+        {
+            Filter = item => item is MusicGridItem music && FormatMatchesPlatform(music.Format, eMusicPlatformType.Cassette)
+        };
+        VinylGridItems = new DataGridCollectionView(GridItemsView)
+        {
+            Filter = item => item is MusicGridItem music && FormatMatchesPlatform(music.Format, eMusicPlatformType.Vinyl)
+        };
+
+        GridFiltersChanged += RefreshSearchFilters;
     }
+
+    protected override bool UsesCollectionViewFiltering => true;
 
     private static bool FormatMatchesPlatform(string format, eMusicPlatformType platform)
     {
@@ -72,7 +78,39 @@ public partial class MusicViewModel : ItemViewModel<Music, MusicGridItem, MusicI
             i.Year ?? 0,
             0,
             false,
-            0);
+            0,
+            i.Format);
+    }
+
+    private void RefreshSearchFilters()
+    {
+        _searchFilter = SearchText.Trim();
+        GridItemsView.Refresh();
+        GridItemsBookmarkedView.Refresh();
+    }
+
+    private bool MatchesSearch(object? item)
+    {
+        if (item is not MusicGridItem music)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(_searchFilter))
+        {
+            return true;
+        }
+
+        return SearchMatches(music.Artist)
+            || SearchMatches(music.Title)
+            || SearchMatches(music.Year)
+            || SearchMatches(music.Minutes)
+            || SearchMatches(music.Bookmarked)
+            || SearchMatches(music.Played);
+    }
+
+    private bool SearchMatches(object? value)
+    {
+        return value?.ToString()?.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) == true;
     }
 }
-

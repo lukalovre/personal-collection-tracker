@@ -3,8 +3,8 @@
         <TabControl>
             <TabItem Header="★">
                 <DockPanel>
-                    <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding GridItemsBookmarked.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding GridItemsBookmarked}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding GridItemsBookmarkedView.Count}" DockPanel.Dock="Top" />
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding GridItemsBookmarkedView}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridCheckBoxColumn Binding="{Binding Done}" Header="Done" Width="40" />
                             <DataGridTextColumn Binding="{Binding Artist}" Header="Artist" Width="200" />
@@ -16,8 +16,8 @@
             </TabItem>
             <TabItem Header="All">
                 <DockPanel>
-                    <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding GridItems.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding GridItems}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding GridItemsView.Count}" DockPanel.Dock="Top" />
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding GridItemsView}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Binding="{Binding Artist}" Header="Artist" Width="200" />
                             <DataGridTextColumn Binding="{Binding Title}" Header="Title" Width="*" />
@@ -29,7 +29,7 @@
             <TabItem Header="Digital">
                 <DockPanel>
                     <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding DigitalGridItems.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding DigitalGridItems}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding DigitalGridItems}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Binding="{Binding Artist}" Header="Artist" Width="200" />
                             <DataGridTextColumn Binding="{Binding Title}" Header="Title" Width="*" />
@@ -41,7 +41,7 @@
             <TabItem Header="CD">
                 <DockPanel>
                     <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding CDGridItems.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding CDGridItems}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding CDGridItems}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Binding="{Binding Artist}" Header="Artist" Width="200" />
                             <DataGridTextColumn Binding="{Binding Title}" Header="Title" Width="*" />
@@ -53,7 +53,7 @@
             <TabItem Header="Cassete">
                 <DockPanel>
                     <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding CassetteGridItems.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding CassetteGridItems}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding CassetteGridItems}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Binding="{Binding Artist}" Header="Artist" Width="200" />
                             <DataGridTextColumn Binding="{Binding Title}" Header="Title" Width="*" />
@@ -65,7 +65,7 @@
             <TabItem Header="Vinyl">
                 <DockPanel>
                     <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding VinylGridItems.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding VinylGridItems}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding VinylGridItems}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Binding="{Binding Artist}" Header="Artist" Width="200" />
                             <DataGridTextColumn Binding="{Binding Title}" Header="Title" Width="*" />
