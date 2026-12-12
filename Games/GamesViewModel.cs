@@ -1,6 +1,6 @@
 using System;
-using System.Collections.ObjectModel;
 using System.Linq;
+using Avalonia.Collections;
 using CollectionTracker.Repositories;
 using ReactiveUI;
 using Repositories;
@@ -9,9 +9,13 @@ namespace CollectionTracker.ViewModels;
 
 public partial class GamesViewModel : ItemViewModel<Game, GameGridItem, GameItem>
 {
-    public ObservableCollection<GameGridItem> PhysicalCopyGames { get; } = [];
-    public ObservableCollection<GameGridItem> ClientGames { get; } = [];
-    public ObservableCollection<GameGridItem> PlatformGames { get; } = [];
+    public DataGridCollectionView GridItemsView { get; }
+    public DataGridCollectionView GridItemsBookmarkedView { get; }
+    public DataGridCollectionView PhysicalCopyGames { get; }
+    public DataGridCollectionView ClientGames { get; }
+    public DataGridCollectionView PlatformGames { get; }
+
+    private string _searchFilter = string.Empty;
 
     private string _selectedClient = nameof(eGameClientTypes.GOG);
     public string SelectedClient
@@ -19,8 +23,11 @@ public partial class GamesViewModel : ItemViewModel<Game, GameGridItem, GameItem
         get => _selectedClient;
         set
         {
-            this.RaiseAndSetIfChanged(ref _selectedClient, value);
-            RefreshClientGames();
+            if (!string.Equals(_selectedClient, value, StringComparison.Ordinal))
+            {
+                this.RaiseAndSetIfChanged(ref _selectedClient, value);
+                ClientGames.Refresh();
+            }
         }
     }
 
@@ -30,17 +37,45 @@ public partial class GamesViewModel : ItemViewModel<Game, GameGridItem, GameItem
         get => _selectedPlatform;
         set
         {
-            this.RaiseAndSetIfChanged(ref _selectedPlatform, value);
-            RefreshPlatformGames();
+            if (!string.Equals(_selectedPlatform, value, StringComparison.Ordinal))
+            {
+                this.RaiseAndSetIfChanged(ref _selectedPlatform, value);
+                PlatformGames.Refresh();
+            }
         }
     }
 
     public GamesViewModel(IDatasource datasource, IExternal<Game> external)
         : base(datasource, external)
     {
-        GridItems.CollectionChanged += (_, _) => RefreshFilteredGameLists();
-        RefreshFilteredGameLists();
+        _searchFilter = SearchText.Trim();
+        GridItemsView = new DataGridCollectionView(GridItems)
+        {
+            Filter = MatchesSearch
+        };
+        GridItemsBookmarkedView = new DataGridCollectionView(GridItemsBookmarked)
+        {
+            Filter = MatchesSearch
+        };
+        PhysicalCopyGames = new DataGridCollectionView(GridItemsView)
+        {
+            Filter = item => item is GameGridItem game && game.PhysicalCopy
+        };
+        ClientGames = new DataGridCollectionView(GridItemsView)
+        {
+            Filter = item => item is GameGridItem game
+                && string.Equals(NormalizeOption(game.Client), NormalizeOption(SelectedClient), StringComparison.OrdinalIgnoreCase)
+        };
+        PlatformGames = new DataGridCollectionView(GridItemsView)
+        {
+            Filter = item => item is GameGridItem game
+                && string.Equals(NormalizeOption(game.Platform), NormalizeOption(SelectedPlatform), StringComparison.OrdinalIgnoreCase)
+        };
+
+        GridFiltersChanged += RefreshSearchFilters;
     }
+
+    protected override bool UsesCollectionViewFiltering => true;
 
     public override GameGridItem Convert(int index, Game i)
     {
@@ -56,37 +91,33 @@ public partial class GamesViewModel : ItemViewModel<Game, GameGridItem, GameItem
             i.PhysicalCopy);
     }
 
-    private void RefreshFilteredGameLists()
+    private void RefreshSearchFilters()
     {
-        PhysicalCopyGames.Clear();
-        foreach (var game in GridItems)
-        {
-            if (game.PhysicalCopy)
-            {
-                PhysicalCopyGames.Add(game);
-            }
-        }
-
-        RefreshClientGames();
-        RefreshPlatformGames();
+        _searchFilter = SearchText.Trim();
+        GridItemsView.Refresh();
+        GridItemsBookmarkedView.Refresh();
     }
 
-    private void RefreshClientGames()
+    private bool MatchesSearch(object? item)
     {
-        ClientGames.Clear();
-        foreach (var game in GridItems.Where(game => string.Equals(NormalizeOption(game.Client), NormalizeOption(SelectedClient), StringComparison.OrdinalIgnoreCase)))
-        {
-            ClientGames.Add(game);
-        }
+        return item is GameGridItem game && MatchesSearch(game);
     }
 
-    private void RefreshPlatformGames()
+    private bool MatchesSearch(GameGridItem game)
     {
-        PlatformGames.Clear();
-        foreach (var game in GridItems.Where(game => string.Equals(NormalizeOption(game.Platform), NormalizeOption(SelectedPlatform), StringComparison.OrdinalIgnoreCase)))
-        {
-            PlatformGames.Add(game);
-        }
+        return string.IsNullOrEmpty(_searchFilter)
+            || SearchMatches(game.Title)
+            || SearchMatches(game.Year)
+            || SearchMatches(game.Platform)
+            || SearchMatches(game.Client)
+            || SearchMatches(game.HLTB)
+            || SearchMatches(game.Purchased)
+            || SearchMatches(game.PhysicalCopy);
+    }
+
+    private bool SearchMatches(object? value)
+    {
+        return value?.ToString()?.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) == true;
     }
 
     private static string NormalizeOption(string? value)

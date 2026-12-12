@@ -3,8 +3,8 @@
         <TabControl>
             <TabItem Header="★">
                 <DockPanel>
-                    <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding GridItemsBookmarked.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding GridItemsBookmarked}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding GridItemsBookmarkedView.Count}" DockPanel.Dock="Top" />
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding GridItemsBookmarkedView}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridCheckBoxColumn Binding="{Binding Done}" Header="Done" Width="40" />
                             <DataGridTextColumn Binding="{Binding Title}" Header="Title" Width="*" />
@@ -18,8 +18,8 @@
             </TabItem>
             <TabItem Header="All">
                 <DockPanel>
-                    <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding GridItems.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding GridItems}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding GridItemsView.Count}" DockPanel.Dock="Top" />
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding GridItemsView}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Binding="{Binding Title}" Header="Title" Width="*" />
                             <DataGridTextColumn Binding="{Binding Year}" Header="Year" Width="70" />
@@ -33,7 +33,7 @@
             <TabItem Header="Physical">
                 <DockPanel>
                     <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding PhysicalCopyGames.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding PhysicalCopyGames}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding PhysicalCopyGames}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Binding="{Binding Title}" Header="Title" Width="*" />
                             <DataGridTextColumn Binding="{Binding Year}" Header="Year" Width="70" />
@@ -48,7 +48,7 @@
                 <DockPanel>
                     <ComboBox ItemsSource="{Binding PlatformTypes}" SelectedItem="{Binding SelectedPlatform}" DockPanel.Dock="Top" Margin="5" />
                     <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding PlatformGames.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding PlatformGames}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding PlatformGames}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Binding="{Binding Title}" Header="Title" Width="*" />
                             <DataGridTextColumn Binding="{Binding Year}" Header="Year" Width="70" />
@@ -63,7 +63,7 @@
                 <DockPanel>
                     <ComboBox ItemsSource="{Binding ClientTypes}" SelectedItem="{Binding SelectedClient}" DockPanel.Dock="Top" Margin="5" />
                     <view:ItemGridSearchBox Text="{Binding SearchText}" Count="{Binding ClientGames.Count}" DockPanel.Dock="Top" />
-                    <DataGrid Margin="1" Width="570" ItemsSource="{Binding ClientGames}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
+                    <DataGrid x:CompileBindings="False" Margin="1" Width="570" ItemsSource="{Binding ClientGames}" IsReadOnly="True" GridLinesVisibility="All" BorderThickness="2" BorderBrush="Tan" SelectedItem="{Binding SelectedGridItem}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Binding="{Binding Title}" Header="Title" Width="*" />
                             <DataGridTextColumn Binding="{Binding Year}" Header="Year" Width="70" />

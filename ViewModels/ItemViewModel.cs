@@ -30,6 +30,7 @@ where TEventItem : IExternalItem
 {
     public virtual float AmountToMinutesModifier => 1f;
     protected virtual bool UsesDoneList => true;
+    protected virtual bool UsesCollectionViewFiltering => false;
     protected readonly IDatasource _datasource;
     private readonly IExternal<TItem> _external;
     private TGridItem _selectedGridItem = default!;
@@ -49,6 +50,9 @@ where TEventItem : IExternalItem
     private string _addAmountString = string.Empty;
     private string _inputUrl = string.Empty;
     private string _searchText = string.Empty;
+    private HashSet<string> _doneItemExternalIds = [];
+
+    protected event Action? GridFiltersChanged;
 
     public int AddAmount
     {
@@ -135,7 +139,14 @@ where TEventItem : IExternalItem
         set
         {
             this.RaiseAndSetIfChanged(ref _searchText, value);
-            ApplyGridSearch();
+            if (UsesCollectionViewFiltering)
+            {
+                GridFiltersChanged?.Invoke();
+            }
+            else
+            {
+                ApplyGridSearch();
+            }
         }
     }
 
@@ -352,19 +363,26 @@ where TEventItem : IExternalItem
 
     protected virtual async Task ReloadData()
     {
-        DoneList = UsesDoneList
-            ? _datasource.GetDoneList<TEventItem>().Select(o => o.ExternalID)
+        _doneItemExternalIds = UsesDoneList
+            ? _datasource.GetDoneList<TEventItem>().Select(o => o.ExternalID).ToHashSet()
             : [];
+        DoneList = _doneItemExternalIds;
+
         _allGridItems = await LoadData();
         _bookmarkedGridItems = LoadDataBookmarked();
 
-        GridItems.Clear();
-        GridItems.AddRange(_allGridItems);
+        if (UsesCollectionViewFiltering)
+        {
+            GridItems.Clear();
+            GridItems.AddRange(_allGridItems);
 
-        GridItemsBookmarked.Clear();
-        GridItemsBookmarked.AddRange(_bookmarkedGridItems);
-
-        ApplyGridSearch();
+            GridItemsBookmarked.Clear();
+            GridItemsBookmarked.AddRange(_bookmarkedGridItems);
+        }
+        else
+        {
+            ApplyGridSearch();
+        }
     }
 
     private void ClearNewItemControls()
@@ -386,10 +404,13 @@ where TEventItem : IExternalItem
 
     private List<TGridItem> LoadDataBookmarked()
     {
-        return GetItemList()
+        var bookmarkedIds = GetItemList()
             .Where(o => o.Bookmarked ?? false)
-            .OrderByDescending(o => (o as ICollection)?.Date)
-            .Select((o, i) => Convert(i, o))
+            .Select(o => o.ID)
+            .ToHashSet();
+
+        return _allGridItems
+            .Where(item => bookmarkedIds.Contains(item.ID))
             .ToList();
     }
 
@@ -437,7 +458,7 @@ where TEventItem : IExternalItem
             return false;
         }
 
-        return DoneList?.Contains(item.ExternalID) ?? false;
+        return _doneItemExternalIds.Contains(item.ExternalID);
     }
 
     public virtual TGridItem Convert(int index, TItem i)
