@@ -160,7 +160,10 @@
             <TabItem Header="Edit">
                 <ScrollViewer>
                     <StackPanel>
-                        <Button Command="{Binding UpdateItemClick}" Margin="15">Update</Button>
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="15">
+                            <Button Command="{Binding UpdateItemClick}">Update</Button>
+                            <Button Command="{Binding DeleteItemClick}">Delete</Button>
+                        </StackPanel>
                         <TextBox PlaceholderText="Title" Text="{Binding SelectedItem.Title}" />
                         <TextBox PlaceholderText="Developer" Text="{Binding SelectedItem.Developer}" />
                         <TextBox PlaceholderText="Year" Text="{Binding SelectedItem.Year}" />
