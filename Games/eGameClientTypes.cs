@@ -4,6 +4,5 @@ public enum eGameClientTypes
     Steam = 1,
     EpicGames = 2,
     PSN = 3,
-    Origin = 4,
-    UPlay = 5
+    Origin = 4
 }
