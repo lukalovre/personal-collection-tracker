@@ -92,6 +92,7 @@ where TEventItem : IExternalItem
     }
 
     public ReactiveCommand<Unit, Unit> AddItemClick { get; }
+    public ReactiveCommand<Unit, Unit> DeleteItemClick { get; }
     public ReactiveCommand<Unit, Unit> IgnoreItemClick { get; }
     public ReactiveCommand<Unit, Unit> UpdateItemClick { get; }
     public ReactiveCommand<Unit, Unit> DuplicateClick { get; }
@@ -150,6 +151,7 @@ where TEventItem : IExternalItem
         ReloadData();
 
         AddItemClick = ReactiveCommand.Create(AddItemClickAction);
+        DeleteItemClick = ReactiveCommand.Create(DeleteItemClickAction);
         IgnoreItemClick = ReactiveCommand.Create(IgnoreItemClickAction);
         UpdateItemClick = ReactiveCommand.Create(UpdateItemClickAction);
         DuplicateClick = ReactiveCommand.Create(DuplicateClickAction);
@@ -316,6 +318,19 @@ where TEventItem : IExternalItem
         _datasource.Update(SelectedItem);
         ReloadData();
         ClearNewItemControls();
+    }
+
+    private void DeleteItemClickAction()
+    {
+        if (SelectedItem is null)
+        {
+            return;
+        }
+
+        _datasource.Delete(SelectedItem);
+        SelectedGridItem = default!;
+        SelectedItem = default!;
+        ReloadData();
     }
 
     private void UpdateItemClickAction()

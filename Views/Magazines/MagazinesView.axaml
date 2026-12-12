@@ -78,6 +78,7 @@
                 <ScrollViewer>
                     <StackPanel>
                         <Button Command="{Binding UpdateItemClick}" Margin="15">Update</Button>
+                        <Button Command="{Binding DeleteItemClick}" Margin="15">Delete</Button>
                         <TextBox PlaceholderText="Title" Text="{Binding SelectedItem.Title}" />
                         <TextBox PlaceholderText="Year" Text="{Binding SelectedItem.Year}" />
                         <TextBox PlaceholderText="Issue" Text="{Binding SelectedItem.Issue}" />

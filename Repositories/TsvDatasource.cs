@@ -95,6 +95,29 @@ internal class TsvDatasource : IDatasource
         writer.Flush();
     }
 
+    public void Delete<T>(T item) where T : IItem
+    {
+        var items = GetList<T>();
+        var itemIndex = items.FindIndex(o => o.ID == item.ID);
+        if (itemIndex < 0)
+        {
+            throw new InvalidOperationException($"Item with ID {item.ID} was not found.");
+        }
+
+        items.RemoveAt(itemIndex);
+
+        var itemFilePath = GetFilePath<T>();
+        using var writer = new StreamWriter(itemFilePath, false, System.Text.Encoding.UTF8);
+        using var csvText = new CsvWriter(writer, _config);
+        var options = new TypeConverterOptions { Formats = ["yyyy-MM-dd HH:mm:ss"] };
+        csvText.Context.TypeConverterOptionsCache.AddOptions<DateTime>(options);
+        csvText.Context.TypeConverterOptionsCache.AddOptions<DateTime?>(options);
+        csvText.WriteRecords(items);
+        writer.Flush();
+
+        FileRepository.Delete(FileRepository.GetImagePath<T>(item.ID));
+    }
+
     public List<T> GetList<T>() where T : IItem
     {
         var itemFilePath = GetFilePath<T>();

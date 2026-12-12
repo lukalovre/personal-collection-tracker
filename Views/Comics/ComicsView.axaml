@@ -129,6 +129,7 @@
                 <ScrollViewer>
                     <StackPanel>
                         <Button Command="{Binding UpdateItemClick}" Margin="15">Update</Button>
+                        <Button Command="{Binding DeleteItemClick}" Margin="15">Delete</Button>
                         <TextBox PlaceholderText="Title" Text="{Binding SelectedItem.Title}" />
                         <NumericUpDown Value="{Binding SelectedItem.Chapter}" FormatString="0" Minimum="1" Maximum="999" />
                         <TextBox PlaceholderText="Writer" Text="{Binding SelectedItem.Writer}" />

@@ -100,6 +100,7 @@
                 <ScrollViewer>
                     <StackPanel>
                         <Button Command="{Binding UpdateItemClick}" Margin="15">Update</Button>
+                        <Button Command="{Binding DeleteItemClick}" Margin="15">Delete</Button>
                         <TextBox PlaceholderText="Owner" Text="{Binding SelectedItem.Owner}" />
                         <TextBox PlaceholderText="Director" Text="{Binding SelectedItem.Director}" />
                         <TextBox PlaceholderText="Title" Text="{Binding SelectedItem.Title}" />

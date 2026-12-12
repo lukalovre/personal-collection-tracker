@@ -90,6 +90,7 @@
                 <ScrollViewer>
                     <StackPanel>
                         <Button Command="{Binding UpdateItemClick}" Margin="15">Update</Button>
+                        <Button Command="{Binding DeleteItemClick}" Margin="15">Delete</Button>
                         <TextBox PlaceholderText="Link" Text="{Binding SelectedItem.Link}" />
                         <TextBox PlaceholderText="Title" Text="{Binding SelectedItem.Title}" />
                         <TextBox PlaceholderText="PriceInRSD" Text="{Binding SelectedItem.PriceInRSD}" />

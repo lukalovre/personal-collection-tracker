@@ -99,6 +99,7 @@
                 <ScrollViewer>
                     <StackPanel>
                         <Button Command="{Binding UpdateItemClick}" Margin="15">Update</Button>
+                        <Button Command="{Binding DeleteItemClick}" Margin="15">Delete</Button>
                         <TextBox PlaceholderText="Title" Text="{Binding SelectedItem.Title}" />
                         <TextBox PlaceholderText="Collaborators" Text="{Binding SelectedItem.Collaborators}" />
                         <TextBox PlaceholderText="Date (yyyy-MM-dd HH:mm:ss)" Text="{Binding SelectedItem.Date, Converter={StaticResource DateTimeToStringConverter}, ConverterParameter=yyyy-MM-dd HH:mm:ss}" />
