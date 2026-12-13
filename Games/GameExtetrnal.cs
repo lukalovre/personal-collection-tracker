@@ -19,7 +19,8 @@ public class GameExternal : IExternal<Game>
                 ExternalID = item.ExternalID.ToString(),
                 Title = item.Title,
                 Developer = item.Developer,
-                Year = item.Year
+                Year = item.Year,
+                HLTB = item.HLTB
             };
         }
 
