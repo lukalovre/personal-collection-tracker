@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Collections;
 using CollectionTracker.Repositories;
@@ -11,10 +12,12 @@ public partial class GamesViewModel : ItemViewModel<Game, GameGridItem, GameItem
 {
     public DataGridCollectionView GridItemsView { get; }
     public DataGridCollectionView GridItemsBookmarkedView { get; }
+    public DataGridCollectionView DuplicateGames { get; }
     public DataGridCollectionView PhysicalCopyGames { get; }
     public DataGridCollectionView ClientGames { get; }
     public DataGridCollectionView PlatformGames { get; }
 
+    private readonly ObservableCollection<GameGridItem> _duplicateGameItems = [];
     private string _searchFilter = string.Empty;
 
     private string _selectedClient = nameof(eGameClientTypes.GOG);
@@ -57,6 +60,10 @@ public partial class GamesViewModel : ItemViewModel<Game, GameGridItem, GameItem
         {
             Filter = MatchesSearch
         };
+        DuplicateGames = new DataGridCollectionView(_duplicateGameItems)
+        {
+            Filter = MatchesSearch
+        };
         PhysicalCopyGames = new DataGridCollectionView(GridItemsView)
         {
             Filter = item => item is GameGridItem game && game.PhysicalCopy
@@ -73,6 +80,8 @@ public partial class GamesViewModel : ItemViewModel<Game, GameGridItem, GameItem
         };
 
         GridFiltersChanged += RefreshSearchFilters;
+        GridItems.CollectionChanged += (_, _) => RefreshDuplicateGames();
+        RefreshDuplicateGames();
     }
 
     protected override bool UsesCollectionViewFiltering => true;
@@ -96,6 +105,31 @@ public partial class GamesViewModel : ItemViewModel<Game, GameGridItem, GameItem
         _searchFilter = SearchText.Trim();
         GridItemsView.Refresh();
         GridItemsBookmarkedView.Refresh();
+        DuplicateGames.Refresh();
+    }
+
+    private void RefreshDuplicateGames()
+    {
+        var duplicateTitles = _itemList
+            .Select(game => game.Title.Trim())
+            .Where(title => title.Length > 0)
+            .GroupBy(title => title, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var duplicateGames = GridItems
+            .OfType<GameGridItem>()
+            .Where(game => duplicateTitles.Contains(game.Title.Trim()))
+            .OrderBy(game => game.Title, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(game => game.ID)
+            .ToList();
+
+        _duplicateGameItems.Clear();
+        foreach (var game in duplicateGames)
+        {
+            _duplicateGameItems.Add(game);
+        }
     }
 
     private bool MatchesSearch(object? item)
