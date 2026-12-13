@@ -123,6 +123,7 @@ public partial class GamesViewModel : ItemViewModel<Game, GameGridItem, GameItem
             .Where(game => duplicateTitles.Contains(game.Title.Trim()))
             .OrderBy(game => game.Title, StringComparer.OrdinalIgnoreCase)
             .ThenBy(game => game.ID)
+            .Select(game => game with { Platform = FormatDuplicatePlatform(game) })
             .ToList();
 
         _duplicateGameItems.Clear();
@@ -130,6 +131,24 @@ public partial class GamesViewModel : ItemViewModel<Game, GameGridItem, GameItem
         {
             _duplicateGameItems.Add(game);
         }
+    }
+
+    private static string FormatDuplicatePlatform(GameGridItem game)
+    {
+        var platform = game.Platform.Trim();
+        var client = game.Client.Trim();
+
+        if (string.Equals(platform, nameof(eGamePlatformTypes.PC), StringComparison.OrdinalIgnoreCase))
+        {
+            return string.IsNullOrWhiteSpace(client) ? "PC" : $"PC ({client})";
+        }
+
+        if (string.Equals(client, nameof(eGameClientTypes.PSN), StringComparison.OrdinalIgnoreCase))
+        {
+            return string.IsNullOrEmpty(platform) ? "PSN" : $"{platform} (PSN)";
+        }
+
+        return game.Platform;
     }
 
     private bool MatchesSearch(object? item)
