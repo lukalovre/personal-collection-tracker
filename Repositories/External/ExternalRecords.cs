@@ -53,4 +53,5 @@ public record IgdbItem(
     int ExternalID,
     string Title,
     string Developer,
-    int Year);
+    int Year,
+    int HLTB);

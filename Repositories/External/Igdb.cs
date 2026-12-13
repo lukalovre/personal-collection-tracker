@@ -45,13 +45,15 @@ public class Igdb
         var externalID = (int)(game?.Id ?? 0);
         var title = game?.Name ?? string.Empty;
         var year = game?.FirstReleaseDate?.Year ?? 0;
+        var hltb = await GetHowLongToBeatHours(client, externalID);
 
         return new IgdbItem
         (
              externalID,
              title.Trim(),
              companyName,
-             year
+             year,
+             hltb
         );
     }
 
@@ -87,14 +89,28 @@ public class Igdb
         var externalID = (int)(game?.Id ?? 0);
         var title = game?.Name ?? string.Empty;
         var year = game?.FirstReleaseDate?.Year ?? 0;
+        var hltb = await GetHowLongToBeatHours(client, externalID);
 
         return new IgdbItem
         (
              externalID,
              title.Trim(),
              companyName,
-             year
+             year,
+             hltb
         );
+    }
+
+    private static async Task<int> GetHowLongToBeatHours(IGDBClient client, int gameId)
+    {
+        var timesToBeat = await client.QueryAsync<IGDB.Models.GameTimeToBeat>(
+            IGDBClient.Endpoints.GameTimeToBeats,
+            $"fields normally; where game_id = {gameId};");
+
+        var seconds = timesToBeat.FirstOrDefault()?.Normally ?? 0;
+        return seconds > 0
+            ? (int)System.Math.Round(seconds / 3600d, System.MidpointRounding.AwayFromZero)
+            : 0;
     }
 
     private static async Task<string> GetDeveloperName(IGDBClient client, IGDB.Models.Game game)
