@@ -46,18 +46,16 @@ public static class OpenLibrary
             throw new InvalidOperationException("Open Library returned book data without a title.");
         }
 
+        var workIdentifier = entryType == "works" ? identifier : GetWorkIdentifier(entry);
         var workEntry = entryType == "works" ? entry : null;
         if (selectedEntry.Authors is not { Length: > 0 }
             && entry.Authors is not { Length: > 0 }
-            && workEntry is null)
+            && workEntry is null
+            && workIdentifier is not null)
         {
-            var workIdentifier = GetWorkIdentifier(entry);
-            if (workIdentifier is not null)
-            {
-                workEntry = await GetFromOpenLibraryAsync<OpenLibraryEntry>(
-                    $"https://openlibrary.org/works/{workIdentifier}.json",
-                    userAgent);
-            }
+            workEntry = await GetFromOpenLibraryAsync<OpenLibraryEntry>(
+                $"https://openlibrary.org/works/{workIdentifier}.json",
+                userAgent);
         }
 
         var authorKeys = (selectedEntry.Authors ?? [])
@@ -70,7 +68,17 @@ public static class OpenLibrary
             .ToArray() ?? [];
         var authors = await Task.WhenAll(authorKeys.Select(key => GetAuthorName(key, userAgent)));
         var author = string.Join(", ", authors.Where(name => !string.IsNullOrWhiteSpace(name)));
-        var year = GetYear(selectedEntry.PublishDate ?? selectedEntry.FirstPublishDate);
+        var year = await GetFirstPublicationYearAsync(workIdentifier, userAgent);
+        if (year == 0)
+        {
+            year = GetYear(workEntry?.FirstPublishDate);
+        }
+
+        if (year == 0)
+        {
+            year = GetYear(selectedEntry.PublishDate ?? selectedEntry.FirstPublishDate);
+        }
+
         if (year == 0)
         {
             year = GetYear(entry.PublishDate ?? entry.FirstPublishDate);
@@ -139,6 +147,21 @@ public static class OpenLibrary
         return entry.Works?
             .Select(work => GetOpenLibraryIdentifier(work.Key, 'W'))
             .FirstOrDefault(identifier => identifier is not null);
+    }
+
+    private static async Task<int> GetFirstPublicationYearAsync(string? workIdentifier, string userAgent)
+    {
+        if (workIdentifier is null)
+        {
+            return 0;
+        }
+
+        var query = Uri.EscapeDataString($"key:/works/{workIdentifier}");
+        var searchResults = await GetFromOpenLibraryAsync<OpenLibrarySearchResults>(
+            $"https://openlibrary.org/search.json?q={query}&limit=1&fields=first_publish_year",
+            userAgent);
+
+        return searchResults.Docs?.FirstOrDefault()?.FirstPublishYear ?? 0;
     }
 
     private static async Task<T> GetFromOpenLibraryAsync<T>(string url, string userAgent)
@@ -311,6 +334,18 @@ public static class OpenLibrary
     {
         [JsonPropertyName("entries")]
         public OpenLibraryEntry[]? Entries { get; init; }
+    }
+
+    private sealed class OpenLibrarySearchResults
+    {
+        [JsonPropertyName("docs")]
+        public OpenLibrarySearchResult[]? Docs { get; init; }
+    }
+
+    private sealed class OpenLibrarySearchResult
+    {
+        [JsonPropertyName("first_publish_year")]
+        public int? FirstPublishYear { get; init; }
     }
 
     private sealed record EnglishEdition(OpenLibraryEntry Entry, string Identifier);
