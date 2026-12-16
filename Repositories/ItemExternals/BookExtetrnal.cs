@@ -34,6 +34,7 @@ public class BookExternal : IExternal<Book>
                 Title = item.Title,
                 Author = item.Author,
                 Year = item.Year,
+                Pages = item.Pages,
                 ExternalID = item.Link
             };
         }

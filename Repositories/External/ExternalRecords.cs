@@ -56,6 +56,6 @@ public record IgdbItem(
     int Year,
     int HLTB);
 
-public record OpenLibraryItem(string Title, string Author, int Year, string Link);
+public record OpenLibraryItem(string Title, string Author, int Year, int Pages, string Link);
 
 public record DeezerItem(string Title, string Artist, int Year, int Runtime, string Link);

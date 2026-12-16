@@ -63,6 +63,7 @@ public static class OpenLibrary
             year = GetYear(entry.PublishDate ?? entry.FirstPublishDate);
         }
 
+        var pages = selectedEntry.NumberOfPages ?? entry.NumberOfPages ?? 0;
         var imageUrl = (selectedEntry.Covers ?? entry.Covers)?.FirstOrDefault(coverId => coverId > 0) is int coverId
             ? $"https://covers.openlibrary.org/b/id/{coverId}-L.jpg"
             : string.Empty;
@@ -72,6 +73,7 @@ public static class OpenLibrary
             selectedEntry.Title.Trim(),
             author,
             year,
+            pages,
             englishEdition is null
                 ? $"https://openlibrary.org/{entryType}/{identifier}"
                 : $"https://openlibrary.org/books/{englishEdition.Identifier}");
@@ -245,6 +247,9 @@ public static class OpenLibrary
 
         [JsonPropertyName("first_publish_date")]
         public string? FirstPublishDate { get; init; }
+
+        [JsonPropertyName("number_of_pages")]
+        public int? NumberOfPages { get; init; }
 
         [JsonPropertyName("covers")]
         public int[]? Covers { get; init; }
