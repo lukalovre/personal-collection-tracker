@@ -46,10 +46,23 @@ public static class OpenLibrary
             throw new InvalidOperationException("Open Library returned book data without a title.");
         }
 
-        var authorReferences = selectedEntry.Authors is { Length: > 0 }
-            ? selectedEntry.Authors
-            : entry.Authors;
-        var authorKeys = authorReferences?
+        var workEntry = entryType == "works" ? entry : null;
+        if (selectedEntry.Authors is not { Length: > 0 }
+            && entry.Authors is not { Length: > 0 }
+            && workEntry is null)
+        {
+            var workIdentifier = GetWorkIdentifier(entry);
+            if (workIdentifier is not null)
+            {
+                workEntry = await GetFromOpenLibraryAsync<OpenLibraryEntry>(
+                    $"https://openlibrary.org/works/{workIdentifier}.json",
+                    userAgent);
+            }
+        }
+
+        var authorKeys = (selectedEntry.Authors ?? [])
+            .Concat(entry.Authors ?? [])
+            .Concat(workEntry?.Authors ?? [])
             .Select(author => GetAuthorIdentifier(author.Author?.Key ?? author.Key))
             .Where(identifier => identifier is not null)
             .Select(identifier => identifier!)
@@ -145,7 +158,10 @@ public static class OpenLibrary
             $"https://openlibrary.org/authors/{authorKey}.json",
             userAgent);
 
-        return author.Name?.Trim() ?? string.Empty;
+        return new[] { author.Name, author.PersonalName }
+            .Concat(author.AlternateNames ?? [])
+            .FirstOrDefault(name => !string.IsNullOrWhiteSpace(name))
+            ?.Trim() ?? string.Empty;
     }
 
     private static string GetUserAgent()
@@ -303,5 +319,11 @@ public static class OpenLibrary
     {
         [JsonPropertyName("name")]
         public string? Name { get; init; }
+
+        [JsonPropertyName("personal_name")]
+        public string? PersonalName { get; init; }
+
+        [JsonPropertyName("alternate_names")]
+        public string[]? AlternateNames { get; init; }
     }
 }
