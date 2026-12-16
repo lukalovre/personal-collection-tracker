@@ -81,7 +81,12 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Button Command ="{Binding IgnoreItemClick}" Margin="15">Ignore</Button>
-                            <Button Command="{Binding OpenLink}" ToolTip.Tip="{Binding SelectedItem.ExternalID}">Open ↗</Button>
+                            <Button Command="{Binding OpenLink}" ToolTip.Tip="{Binding SelectedItem.ExternalID}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Image Source="avares://CollectionTracker/Assets/MusicPlatforms/deezer.png" IsVisible="{Binding IsOpenLinkDeezer}" Width="22" Height="22" />
+                                    <TextBlock Text="Open ↗" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                         <Grid ColumnDefinitions="*,6*,*">
                             <Image Grid.Column="1" Source="{Binding Image}" Height="600" Stretch="Uniform" HorizontalAlignment="Stretch" />

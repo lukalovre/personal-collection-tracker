@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reactive.Linq;
 using Avalonia.Collections;
 using CollectionTracker.Repositories;
+using ReactiveUI;
 using Repositories;
 
 namespace CollectionTracker.ViewModels;
@@ -48,9 +50,13 @@ public partial class MusicViewModel : ItemViewModel<Music, MusicGridItem, MusicI
         };
 
         GridFiltersChanged += RefreshSearchFilters;
+        this.WhenAnyValue(viewModel => viewModel.SelectedItem)
+            .Subscribe(_ => this.RaisePropertyChanged(nameof(IsOpenLinkDeezer)));
     }
 
     protected override bool UsesCollectionViewFiltering => true;
+
+    public bool IsOpenLinkDeezer => SelectedItem?.ExternalID.Contains("deezer.com", StringComparison.OrdinalIgnoreCase) == true;
 
     private static bool FormatMatchesPlatform(string format, eMusicPlatformType platform)
     {

@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using CollectionTracker.Repositories.External;
 using Repositories;
@@ -10,7 +11,7 @@ public class BookExternal : IExternal<Book>
     {
         url = HtmlHelper.CleanUrl(url);
 
-        if (url.Contains(Goodreads.UrlIdentifier))
+        if (url.Contains(Goodreads.UrlIdentifier, StringComparison.OrdinalIgnoreCase))
         {
             var item = await Goodreads.GetGoodredsItem<Book>(url);
 
@@ -21,6 +22,19 @@ public class BookExternal : IExternal<Book>
                 Year = item.Year,
                 Pages = item.Pages,
                 ExternalID = item.GoodreadsID.ToString()
+            };
+        }
+
+        if (url.Contains(OpenLibrary.UrlIdentifier, StringComparison.OrdinalIgnoreCase))
+        {
+            var item = await OpenLibrary.GetOpenLibraryItem<Book>(url);
+
+            return new Book
+            {
+                Title = item.Title,
+                Author = item.Author,
+                Year = item.Year,
+                ExternalID = item.Link
             };
         }
 

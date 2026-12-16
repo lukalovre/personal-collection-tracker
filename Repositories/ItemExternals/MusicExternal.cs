@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using CollectionTracker.Repositories.External;
 using Repositories;
@@ -23,6 +24,20 @@ public class MusicExternal : IExternal<Music>
         }
 
         url = HtmlHelper.CleanUrl(url);
+
+        if (url.Contains(Deezer.UrlIdentifier, StringComparison.OrdinalIgnoreCase))
+        {
+            var item = await Deezer.GetDeezerAlbum<Music>(url);
+
+            return new Music
+            {
+                Title = item.Title,
+                Artist = item.Artist,
+                Year = item.Year,
+                Runtime = item.Runtime,
+                ExternalID = item.Link
+            };
+        }
 
         if (url.Contains(Bandcamp.UrlIdentifier))
         {

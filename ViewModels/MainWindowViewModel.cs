@@ -21,4 +21,5 @@ public class MainWindowViewModel : ViewModelBase
     public ClipsViewModel ClipsViewModel { get; } = new ClipsViewModel(new TsvDatasource(), new ClipsExternal());
     public LibraryViewModel LibraryViewModel { get; } = new LibraryViewModel(new TsvDatasource());
     public StatsViewModel StatsViewModel { get; } = new StatsViewModel(new TsvDatasource());
+    public ApiIntegrationsSettingsViewModel ApiIntegrationsSettingsViewModel { get; } = new ApiIntegrationsSettingsViewModel();
 }

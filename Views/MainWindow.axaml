@@ -62,6 +62,9 @@
                     </TabItem>
                 </TabControl>
             </TabItem>
+            <TabItem Header="Settings">
+                <v:ApiIntegrationsSettingsView DataContext="{Binding ApiIntegrationsSettingsViewModel}" />
+            </TabItem>
         </TabControl>
     </DockPanel>
 </Window>
