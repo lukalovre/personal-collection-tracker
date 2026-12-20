@@ -160,6 +160,8 @@ public partial class LibraryViewModel : ViewModelBase
         ApplyLibrarySearch();
     }
 
+    public Task RefreshData() => ReloadData();
+
     private void ReloadSearchData()
     {
         SearchItems.Clear();

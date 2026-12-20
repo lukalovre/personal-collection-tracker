@@ -1,10 +1,16 @@
-﻿using CollectionTracker.Repositories;
+﻿using System.Reactive;
+using System.Threading.Tasks;
+using CollectionTracker.Repositories;
+using ReactiveUI;
 using Repositories;
 
 namespace CollectionTracker.ViewModels;
 
 public class MainWindowViewModel : ViewModelBase
 {
+    private readonly IDatasource _statsDatasource = new TsvDatasource();
+    private StatsViewModel _statsViewModel;
+
     public MoviesViewModel MoviesViewModel { get; } = new MoviesViewModel(new TsvDatasource(), new MovieExternal());
     public MusicViewModel MusicViewModel { get; } = new MusicViewModel(new TsvDatasource(), new MusicExternal());
     public WorkViewModel WorkViewModel { get; } = new WorkViewModel(new TsvDatasource());
@@ -20,6 +26,39 @@ public class MainWindowViewModel : ViewModelBase
     public MusicVideosViewModel MusicVideosViewModel { get; } = new MusicVideosViewModel(new TsvDatasource(), new MusicVideoExternal());
     public ClipsViewModel ClipsViewModel { get; } = new ClipsViewModel(new TsvDatasource(), new ClipsExternal());
     public LibraryViewModel LibraryViewModel { get; } = new LibraryViewModel(new TsvDatasource());
-    public StatsViewModel StatsViewModel { get; } = new StatsViewModel(new TsvDatasource());
+    public StatsViewModel StatsViewModel
+    {
+        get => _statsViewModel;
+        private set => this.RaiseAndSetIfChanged(ref _statsViewModel, value);
+    }
     public ApiIntegrationsSettingsViewModel ApiIntegrationsSettingsViewModel { get; } = new ApiIntegrationsSettingsViewModel();
+    public ReactiveCommand<Unit, Unit> RefreshAllData { get; }
+
+    public MainWindowViewModel()
+    {
+        _statsViewModel = new StatsViewModel(_statsDatasource);
+        RefreshAllData = ReactiveCommand.CreateFromTask(RefreshAllDataAction);
+    }
+
+    private async Task RefreshAllDataAction()
+    {
+        await Task.WhenAll(
+            BooksViewModel.RefreshData(),
+            GamesViewModel.RefreshData(),
+            MusicViewModel.RefreshData(),
+            SongsViewModel.RefreshData(),
+            TVShowsViewModel.RefreshData(),
+            MoviesViewModel.RefreshData(),
+            ComicsViewModel.RefreshData(),
+            StandupViewModel.RefreshData(),
+            MagazinesViewModel.RefreshData(),
+            MusicVideosViewModel.RefreshData(),
+            ClipsViewModel.RefreshData(),
+            ConsolesViewModel.RefreshData(),
+            DonationsViewModel.RefreshData(),
+            WorkViewModel.RefreshData(),
+            LibraryViewModel.RefreshData());
+
+        StatsViewModel = new StatsViewModel(_statsDatasource);
+    }
 }

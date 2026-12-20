@@ -430,6 +430,12 @@ where TEventItem : IExternalItem
         _itemListLoaded = false;
     }
 
+    public Task RefreshData()
+    {
+        InvalidateItemListCache();
+        return ReloadData();
+    }
+
     private void ApplyGridSearch()
     {
         var searchText = SearchText.Trim();

@@ -4,7 +4,7 @@
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowViewModel />
     </Design.DataContext>
-    <DockPanel>
+    <Grid>
         <TabControl Margin="5">
             <TabItem Header="Main">
                 <TabControl TabStripPlacement="Left">
@@ -69,5 +69,10 @@
                 <v:ApiIntegrationsSettingsView DataContext="{Binding ApiIntegrationsSettingsViewModel}" />
             </TabItem>
         </TabControl>
-    </DockPanel>
+        <Button Content="↻ Refresh"
+                Command="{Binding RefreshAllData}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="5" />
+    </Grid>
 </Window>
