@@ -62,7 +62,10 @@
                     </TabItem>
                 </TabControl>
             </TabItem>
-            <TabItem Header="Settings">
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="⚙" FontSize="16" VerticalAlignment="Center" />
+                </TabItem.Header>
                 <v:ApiIntegrationsSettingsView DataContext="{Binding ApiIntegrationsSettingsViewModel}" />
             </TabItem>
         </TabControl>
